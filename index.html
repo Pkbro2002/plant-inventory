@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Plant Inventory</title>
+<style>
+body { font-family: Arial, sans-serif; padding: 20px; background: #f5f5f5; }
+h1 { text-align: center; margin-bottom: 20px; }
+.filters { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 20px; }
+select, input { padding: 5px; }
+.card { background: #fff; border: 1px solid #ccc; padding: 15px; margin: 10px; border-radius: 5px; width: 250px; display: inline-block; vertical-align: top; }
+.card h3 { margin: 0; }
+</style>
+</head>
+<body>
+
+<h1>Plant Inventory</h1>
+
+<div class="filters">
+  <input type="text" id="searchInput" placeholder="Search by name...">
+  <select id="familyFilter"><option value="">All Families</option></select>
+  <select id="groupFilter"><option value="">All Groups</option></select>
+  <select id="typeFilter"><option value="">All Types</option></select>
+  <select id="crownFilter"><option value="">All Crown Types</option></select>
+  <select id="categoryFilter"><option value="">All Categories</option></select>
+  <select id="distributionFilter"><option value="">All Distributions</option></select>
+  <select id="nativeFilter"><option value="">All Native Regions</option></select>
+  <select id="leafShapeFilter"><option value="">All Leaf Shapes</option></select>
+  <select id="leafArrFilter"><option value="">All Leaf Arrangements</option></select>
+  <select id="rootFilter"><option value="">All Root Systems</option></select>
+  <select id="propagationFilter"><option value="">All Propagation Methods</option></select>
+  <select id="colorFilter"><option value="">All Colors</option></select>
+</div>
+
+<div id="plantList"></div>
+
+<script>
+// Example JSON Plant Data
+const plants = [
+  {
+    name: "Mimosa pudica",
+    family: "Fabaceae",
+    group: "Angiosperm",
+    type: "Shrub",
+    crown: "Rounded",
+    category: "Medicinal",
+    distribution: "Pantropical",
+    native: "Sri Lanka",
+    leafShape: "Bipinnate",
+    leafArrangement: "Alternate",
+    rootSystem: "Taproot",
+    propagation: "Seed",
+    color: "Green"
+  },
+  {
+    name: "Helianthus annuus",
+    family: "Asteraceae",
+    group: "Angiosperm",
+    type: "Herb",
+    crown: "Open",
+    category: "Ornamental",
+    distribution: "Temperate",
+    native: "North America",
+    leafShape: "Ovule",
+    leafArrangement: "Alternate",
+    rootSystem: "Taproot",
+    propagation: "Seed",
+    color: "Green"
+  }
+];
+
+// Utility: Populate dropdown filters
+function populateFilterOptions(field, selectId) {
+  const options = [...new Set(plants.map(p => p[field]))];
+  const select = document.getElementById(selectId);
+  options.forEach(val => {
+    const option = document.createElement("option");
+    option.value = val;
+    option.text = val;
+    select.appendChild(option);
+  });
+}
+
+// Populate all filters
+populateFilterOptions("family", "familyFilter");
+populateFilterOptions("group", "groupFilter");
+populateFilterOptions("type", "typeFilter");
+populateFilterOptions("crown", "crownFilter");
+populateFilterOptions("category", "categoryFilter");
+populateFilterOptions("distribution", "distributionFilter");
+populateFilterOptions("native", "nativeFilter");
+populateFilterOptions("leafShape", "leafShapeFilter");
+populateFilterOptions("leafArrangement", "leafArrFilter");
+populateFilterOptions("rootSystem", "rootFilter");
+populateFilterOptions("propagation", "propagationFilter");
+populateFilterOptions("color", "colorFilter");
+
+// Display plants
+function displayPlants(list){
+  const container = document.getElementById("plantList");
+  container.innerHTML = "";
+  if(list.length === 0){
+    container.innerHTML = "<p>No plants found.</p>";
+    return;
+  }
+  list.forEach(p => {
+    const card = document.createElement("div");
+    card.className = "card";
+    card.innerHTML = `
+      <h3>${p.name}</h3>
+      <p><b>Family:</b> ${p.family}</p>
+      <p><b>Group:</b> ${p.group}</p>
+      <p><b>Type:</b> ${p.type}</p>
+      <p><b>Crown:</b> ${p.crown}</p>
+      <p><b>Category:</b> ${p.category}</p>
+      <p><b>Distribution:</b> ${p.distribution}</p>
+      <p><b>Native Region:</b> ${p.native}</p>
+      <p><b>Leaf Shape:</b> ${p.leafShape}</p>
+      <p><b>Leaf Arrangement:</b> ${p.leafArrangement}</p>
+      <p><b>Root System:</b> ${p.rootSystem}</p>
+      <p><b>Propagation:</b> ${p.propagation}</p>
+      <p><b>Color:</b> ${p.color}</p>
+    `;
+    container.appendChild(card);
+  });
+}
+
+// Filter plants
+function filterPlants() {
+  const filters = {
+    search: document.getElementById("searchInput").value.toLowerCase(),
+    family: document.getElementById("familyFilter").value,
+    group: document.getElementById("groupFilter").value,
+    type: document.getElementById("typeFilter").value,
+    crown: document.getElementById("crownFilter").value,
+    category: document.getElementById("categoryFilter").value,
+    distribution: document.getElementById("distributionFilter").value,
+    native: document.getElementById("nativeFilter").value,
+    leafShape: document.getElementById("leafShapeFilter").value,
+    leafArr: document.getElementById("leafArrFilter").value,
+    root: document.getElementById("rootFilter").value,
+    propagation: document.getElementById("propagationFilter").value,
+    color: document.getElementById("colorFilter").value
+  };
+
+  const filtered = plants.filter(p =>
+    (!filters.search || p.name.toLowerCase().includes(filters.search)) &&
+    (!filters.family || p.family === filters.family) &&
+    (!filters.group || p.group === filters.group) &&
+    (!filters.type || p.type === filters.type) &&
+    (!filters.crown || p.crown === filters.crown) &&
+    (!filters.category || p.category === filters.category) &&
+    (!filters.distribution || p.distribution === filters.distribution) &&
+    (!filters.native || p.native === filters.native) &&
+    (!filters.leafShape || p.leafShape === filters.leafShape) &&
+    (!filters.leafArr || p.leafArrangement === filters.leafArr) &&
+    (!filters.root || p.rootSystem === filters.root) &&
+    (!filters.propagation || p.propagation === filters.propagation) &&
+    (!filters.color || p.color === filters.color)
+  );
+
+  displayPlants(filtered);
+}
+
+// Event listeners
+document.getElementById("searchInput").addEventListener("input", filterPlants);
+["familyFilter","groupFilter","typeFilter","crownFilter","categoryFilter","distributionFilter","nativeFilter","leafShapeFilter","leafArrFilter","rootFilter","propagationFilter","colorFilter"].forEach(id => {
+  document.getElementById(id).addEventListener("change", filterPlants);
+});
+
+// Initial display
+displayPlants(plants);
+</script>
+
+</body>
+</html>
